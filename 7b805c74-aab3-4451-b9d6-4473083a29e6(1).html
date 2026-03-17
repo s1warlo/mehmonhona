@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Hotels - Mehmonxona Boshqaruv Tizimi</title>
+    <meta name="description" content="Premium mehmonxonalar uchun bron qilish va boshqaruv tizimi. Xonalarni bron qiling va arizalaringizni boshqaring.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0f172a",
+                        secondary: "#1e293b",
+                        accent: "#f59e0b",
+                        "accent-light": "#fbbf24",
+                        "light-bg": "#f8fafc",
+                        success: "#10b981",
+                        warning: "#f59e0b",
+                        danger: "#ef4444"
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'playfair': ['Playfair Display', 'serif']
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .hotel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        .price-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 10;
+        }
+        .room-feature {
+            transition: all 0.2s ease;
+        }
+        .room-feature:hover {
+            transform: scale(1.05);
+        }
+        .admin-panel {
+            min-height: calc(100vh - 200px);
+        }
+        .filter-active {
+            background-color: #f59e0b !important;
+            color: white !important;
+        }
+        .status-approved {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .status-rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-light-bg font-inter text-gray-800">
+    <!-- Navigation -->
+    <header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-hotel text-2xl text-accent"></i>
+                    <h1 class="text-2xl font-bold font-playfair">Luxury Hotels</h1>
+                </div>
+                
+                <ul id="nav-list" class="hidden md:flex space-x-8"></ul>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="user-menu-btn" class="flex items-center space-x-2 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-user"></i>
+                        <span>Foydalanuvchi</span>
+                    </button>
+                    <button id="admin-toggle" class="bg-accent hover:bg-accent-light text-white px-4 py-2 rounded-lg font-medium transition">
+                        Admin Panel
+                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden text-2xl">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="md:hidden mt-4 hidden">
+                <ul id="mobile-nav-list" class="space-y-3"></ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Main Content Area -->
+        <div id="content-area">
+            <!-- Hotel Rooms Section -->
+            <section id="hotel-section" class="mb-12">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl font-bold font-playfair text-primary mb-4">Premium Xonalarimiz</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Bizning mehmonxonalarimizda har qanday talabga mos keladigan turli xil xonalar mavjud. Sizning qulayligingiz va dam olishingiz uchun hamma narsa o'ylab topilgan.</p>
+                </div>
+                
+                <!-- Filter Section -->
+                <div class="glass-effect rounded-xl p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4 text-primary">Xonalarni Filtrlash</h3>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="block text-sm font-medium mb-2">Necha kishi?</label>
+                            <select id="guest-filter" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent">
+                                <option value="all">Barchasi</option>
+                                <option value="1">1 kishi</option>
+                                <option value="2">2 kishi</option>
+                                <option value="3">3 kishi</option>
+                                <option value="4">4+ kishi</option>
+                            </select>
+                        </div>
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="block text-sm font-medium mb-2">Narx oralig'i</label>
+                            <select id="price-filter" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent">
+                                <option value="all">Barchasi</option>
+                                <option value="budget">$50 - $100</option>
+                                <option value="medium">$100 - $200</option>
+                                <option value="luxury">$200+</option>
+                            </select>
+                        </div>
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="block text-sm font-medium mb-2">Sharoitlar</label>
+                            <select id="amenity-filter" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent">
+                                <option value="all">Barchasi</option>
+                                <option value="wifi">WiFi</option>
+                                <option value="breakfast">Nonushta</option>
+                                <option value="pool">Hovuz</option>
+                                <option value="spa">SPA</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button id="apply-filter" class="bg-accent hover:bg-accent-light text-white px-6 py-3 rounded-lg font-medium transition">
+                                Filtrlash
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Rooms Grid -->
+                <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </section>
+            
+            <!-- Booking Form Section -->
+            <section id="booking-section" class="mb-12">
+                <div class="glass-effect rounded-2xl p-8">
+                    <h2 class="text-3xl font-bold font-playfair text-primary mb-6">Bron Qilish Formasi</h2>
+                    <form id="booking-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Ism Familiya *</label>
+                                <input type="text" id="full-name" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent" placeholder="Aliyev Ali">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Telefon Raqam *</label>
+                                <input type="tel" id="phone" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent" placeholder="+998 90 123 45 67">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Email Manzil *</label>
+                                <input type="email" id="email" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent" placeholder="example@mail.com">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Kelish Sanasi *</label>
+                                <input type="date" id="check-in" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Ketish Sanasi *</label>
+                                <input type="date" id="check-out" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Necha Kishi? *</label>
+                                <select id="guests" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent">
+                                    <option value="">Tanlang</option>
+                                    <option value="1">1 kishi</option>
+                                    <option value="2">2 kishi</option>
+                                    <option value="3">3 kishi</option>
+                                    <option value="4">4 kishi</option>
+                                    <option value="5">5+ kishi</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Xona Turi *</label>
+                            <select id="room-type" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent">
+                                <option value="">Xona turini tanlang</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Qo'shimcha Izohlar</label>
+                            <textarea id="comments" rows="3" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent" placeholder="Maxsus talablaringiz bo'lsa yozib qoldiring..."></textarea>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="text-lg font-semibold">
+                                Umumiy Narx: <span id="total-price" class="text-accent text-2xl">$0</span>
+                            </div>
+                            <button type="submit" class="gradient-bg hover:opacity-90 text-white px-8 py-3 rounded-lg font-medium text-lg transition transform hover:scale-105">
+                                <i class="fas fa-paper-plane mr-2"></i>Ariza Yuborish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- Admin Panel Section (Hidden by default) -->
+            <section id="admin-section" class="hidden admin-panel">
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-bold font-playfair text-primary">Admin Panel</h2>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-gray-600">Jami arizalar: <span id="total-applications" class="font-bold">0</span></span>
+                            <button id="refresh-applications" class="bg-primary hover:bg-secondary text-white px-4 py-2 rounded-lg transition">
+                                <i class="fas fa-sync-alt mr-2"></i>Yangilash
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Application Filters -->
+                    <div class="flex flex-wrap gap-4 mb-6">
+                        <button class="filter-btn status-filter px-4 py-2 rounded-lg border hover:bg-gray-50 transition" data-status="all">
+                            Barchasi
+                        </button>
+                        <button class="filter-btn status-filter px-4 py-2 rounded-lg border hover:bg-gray-50 transition" data-status="pending">
+                            Ko'rib chiqilmoqda
+                        </button>
+                        <button class="filter-btn status-filter px-4 py-2 rounded-lg border hover:bg-gray-50 transition" data-status="approved">
+                            Qabul qilingan
+                        </button>
+                        <button class="filter-btn status-filter px-4 py-2 rounded-lg border hover:bg-gray-50 transition" data-status="rejected">
+                            Rad etilgan
+                        </button>
+                    </div>
+                    
+                    <!-- Applications Table -->
+                    <div class="overflow-x-auto rounded-lg border">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mijoz</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Xona</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sana</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Narx</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Holat</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harakatlar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applications-table" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Statistics -->
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-blue-50 p-6 rounded-xl">
+                            <div class="flex items-center">
+                                <div class="p-3 bg-blue-100 rounded-lg mr-4">
+                                    <i class="fas fa-clock text-blue-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Ko'rib chiqilmoqda</p>
+                                    <p class="text-2xl font-bold" id="pending-count">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-green-50 p-6 rounded-xl">
+                            <div class="flex items-center">
+                                <div class="p-3 bg-green-100 rounded-lg mr-4">
+                                    <i class="fas fa-check text-green-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Qabul qilingan</p>
+                                    <p class="text-2xl font-bold" id="approved-count">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-red-50 p-6 rounded-xl">
+                            <div class="flex items-center">
+                                <div class="p-3 bg-red-100 rounded-lg mr-4">
+                                    <i class="fas fa-times text-red-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Rad etilgan</p>
+                                    <p class="text-2xl font-bold" id="rejected-count">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white mt-12">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-hotel text-3xl text-accent"></i>
+                        <h3 class="text-2xl font-bold font-playfair">Luxury Hotels</h3>
+                    </div>
+                    <p class="text-gray-300">Bizning mehmonxonalarimizda sizga eng yaxshi xizmat va qulayliklarni taqdim etamiz.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-semibold mb-4">Tez Havolalar</h4>
+                    <ul id="footer-links" class="space-y-2"></ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-semibold mb-4">Xizmatlar</h4>
+                    <ul id="services-list" class="space-y-2"></ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-semibold mb-4">Bog'lanish</h4>
+                    <ul id="contact-list" class="space-y-3"></ul>
+                    <div class="mt-6">
+                        <h5 class="font-medium mb-3">Ijtimoiy Tarmoqlar</h5>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-300 hover:text-accent transition"><i class="fab fa-facebook-f text-xl"></i></a>
+                            <a href="#" class="text-gray-300 hover:text-accent transition"><i class="fab fa-instagram text-xl"></i></a>
+                            <a href="#" class="text-gray-300 hover:text-accent transition"><i class="fab fa-telegram text-xl"></i></a>
+                            <a href="#" class="text-gray-300 hover:text-accent transition"><i class="fab fa-youtube text-xl"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Luxury Hotels. Barcha huquqlar himoyalangan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal for Application Details -->
+    <div id="application-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-primary">Ariza Tafsilotlari</h3>
+                    <button id="close-modal" class="text-gray-500 hover:text-gray-700 text-2xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="modal-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg hidden z-50">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-3"></i>
+            <span id="toast-message">Muvaffaqiyatli amalga oshirildi!</span>
+        </div>
+    </div>
+
+    <script>
+        // Data Layer
+        const navigationItems = [
+            { "label": "Bosh Sahifa", "href": "#hotel-section", "icon": "fas fa-home" },
+            { "label": "Xonalar", "href": "#hotel-section", "icon": "fas fa-bed" },
+            { "label": "Bron Qilish", "href": "#booking-section", "icon": "fas fa-calendar-check" },
+            { "label": "Kontakt", "href": "#contact", "icon": "fas fa-phone" }
+        ];
+
+        const hotelRooms = [
+            { 
+                "id": 1, 
+                "name": "Standart Xona", 
+                "description": "Bir kishi uchun qulay xona, barcha zarur jihozlar bilan", 
+                "price": 65, 
+                "guests": 1, 
+                "image": "https://picsum.photos/400/300?random=101", 
+                "amenities": ["WiFi", "TV", "Konditsioner", "Dush"],
+                "size": "25 m²"
+            },
+            { 
+                "id": 2, 
+                "name": "Deluxe Xona", 
+                "description": "Ikki kishi uchun keng xona, qo'shimcha qulayliklar bilan", 
+                "price": 120, 
+                "guests": 2, 
+                "image": "https://picsum.photos/400/300?random=102", 
+                "amenities": ["WiFi", "TV", "Konditsioner", "Mini-bar", "Nonushta"],
+                "size": "35 m²"
+            },
+            { 
+                "id": 3, 
+                "name": "Lyuks Xona", 
+                "description": "Katta oila yoki biznes safarlari uchun mukammal xona", 
+                "price": 220, 
+                "guests": 3, 
+                "image": "https://picsum.photos/400/300?random=103", 
+                "amenities": ["WiFi", "TV", "Konditsioner", "Mini-bar", "Nonushta", "SPA", "Hovuz"],
+                "size": "50 m²"
+            },
+            { 
+                "id": 4, 
+                "name": "Prezident Lyuks", 
+                "description": "Eng yuqori darajadagi qulaylik va hashamat", 
+                "price": 450, 
+                "guests": 4, 
+                "image": "https://picsum.photos/400/300?random=104", 
+                "amenities": ["WiFi", "TV", "Konditsioner", "Mini-bar", "Nonushta", "SPA", "Hovuz", "Shaxsiy ofis"],
+                "size": "80 m²"
+            },
+            { 
+                "id": 5, 
+                "name": "Biznes Xona", 
+                "description": "Biznes safarlari uchun maxsus jihozlangan xona", 
+                "price": 180, 
+                "guests": 2, 
+                "image": "https://picsum.photos/400/300?random=105", 
+                "amenities": ["WiFi", "TV", "Konditsioner", "Mini-bar", "Nonushta", "Shaxsiy ofis", "Printer"],
+                "size": "40 m²"
+            },
+            { 
+                "id": 6, 
+                "name": "Oila Xonasi", 
+                "description": "Katta oilalar uchun ikki xonali lyuks", 
+                "price": 320, 
+                "guests": 5, 
+                "image": "https://picsum.photos/400/300?random=106", 
+                "amenities": ["WiFi", "TV", "Konditsioner", "Mini-bar", "Nonushta", "Bolalar maydonchasi", "Oshxona"],
+                "size": "65 m²"
+            }
+        ];
+
+        const footerLinks = [
+            { "label": "Biz haqimizda", "href": "#about" },
+            { "label": "Xizmatlar", "href": "#services" },
+            { "label": "Xonalar", "href": "#rooms" },
+            { "label": "Kontakt", "href": "#contact" },
+            { "label": "Maxfiylik siyosati", "href": "#privacy" }
+        ];
+
+        const servicesList = [
+            { "label": "24/7 Qabulxona", "icon": "fas fa-concierge-bell" },
+            { "label": "Restoran", "icon": "fas fa-utensils" },
+            { "label": "SPA markazi", "icon": "fas fa-spa" },
+            { "label": "Sport zal", "icon": "fas fa-dumbbell" },
+            { "label": "Konferentsiya zali", "icon": "fas fa-chalkboard-teacher" }
+        ];
+
+        const contactInfo = [
+            { "label": "Toshkent shahri, Yunusobod tumani", "icon": "fas fa-map-marker-alt" },
+            { "label": "+998 71 123 45 67", "icon": "fas fa-phone" },
+            { "label": "info@luxuryhotels.uz", "icon": "fas fa-envelope" },
+            { "label": "Dushanba - Yakshanba: 24 soat", "icon": "fas fa-clock" }
+        ];
+
+        // Applications Data
+        let applications = [
+            {
+                "id": 1001,
+                "fullName": "Aliyev Ali",
+                "phone": "+998 90 123 45 67",
+                "email": "aliyev@example.com",
+                "checkIn": "2024-03-15",
+                "checkOut": "2024-03-20",
+                "guests": 2,
+                "roomType": "Deluxe Xona",
+                "totalPrice": 600,
+                "status": "pending",
+                "comments": "Erta check-in kerak",
+                "submittedAt": "2024-03-10T10:30:00"
+            },
+            {
+                "id": 1002,
+                "fullName": "Hasanova Malika",
+                "phone": "+998 91 234 56 78",
+                "email": "malika@example.com",
+                "checkIn": "2024-03-18",
+                "checkOut": "2024-03-22",
+                "guests": 1,
+                "roomType": "Standart Xona",
+                "totalPrice": 260,
+                "status": "approved",
+                "comments": "",
+                "submittedAt": "2024-03-09T14:20:00"
+            },
+            {
+                "id": 1003,
+                "fullName": "Karimov Jahongir",
+                "phone": "+998 93 345 67 89",
+                "email": "jahongir@example.com",
+                "checkIn": "2024-03-25",
+                "checkOut": "2024-03-30",
+                "guests": 4,
+                "roomType": "Prezident Lyuks",
+                "totalPrice": 2250,
+                "status": "rejected",
+                "comments": "Maxsus talablar mavjud",
+                "submittedAt": "2024-03-08T09:15:00"
+            }
+        ];
+
+        // State
+        let currentFilter = "all";
+        let filteredRooms = [...hotelRooms];
+
+        // Reusable Render Functions
+        function renderNavItems(items) {
+            return items.map(item => 
+                `<li><a href="${item.href}" class="hover:text-accent transition duration-300 flex items-center space-x-2">
+                    <i class="${item.icon}"></i>
+                    <span>${item.label}</span>
+                </a></li>`
+            ).join("");
+        }
+
+        function renderRoomCard(room) {
+            const amenitiesHtml = room.amenities.map(amenity => 
+                `<span class="room-feature inline-flex items-center px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-800 mr-2 mb-2">
+                    <i class="fas fa-check text-green-500 mr-1"></i>${amenity}
+                </span>`
+            ).join("");
+            
+            return `
+                <div class="hotel-card bg-white rounded-2xl overflow-hidden shadow-lg transition duration-300">
+                    <div class="relative">
+                        <img src="${room.image}" alt="${room.name}" class="w-full h-56 object-cover" loading="lazy">
+                        <div class="price-tag bg-accent text-white px-4 py-2 rounded-lg font-bold">
+                            $${room.price}<span class="text-sm font-normal">/kecha</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-primary mb-2">${room.name}</h3>
+                        <p class="text-gray-600 mb-4">${room.description}</p>
+                        
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center text-gray-700">
+                                <i class="fas fa-user-friends mr-2"></i>
+                                <span>${room.guests} kishi</span>
+                            </div>
+                            <div class="flex items-center text-gray-700">
+                                <i class="fas fa-expand-arrows-alt mr-2"></i>
+                                <span>${room.size}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-medium mb-2">Qulayliklar:</h4>
+                            <div class="flex flex-wrap">
+                                ${amenitiesHtml}
+                            </div>
+                        </div>
+                        
+                        <button class="book-room-btn w-full gradient-bg hover:opacity-90 text-white py-3 rounded-lg font-medium transition" data-room-id="${room.id}">
+                            <i class="fas fa-calendar-plus mr-2"></i>Bron Qilish
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFooterLinks(items) {
+            return items.map(item => 
+                `<li><a href="${item.href}" class="text-gray-300 hover:text-accent transition">${item.label}</a></li>`
+            ).join("");
+        }
+
+        function renderServices(items) {
+            return items.map(item => 
+                `<li class="flex items-center space-x-2">
+                    <i class="${item.icon} text-accent"></i>
+                    <span class="text-gray-300">${item.label}</span>
+                </li>`
+            ).join("");
+        }
+
+        function renderContactInfo(items) {
+            return items.map(item => 
+                `<li class="flex items-start space-x-3">
+                    <i class="${item.icon} text-accent mt-1"></i>
+                    <span class="text-gray-300">${item.label}</span>
+                </li>`
+            ).join("");
+        }
+
+        function renderApplicationRow(application) {
+            const statusClass = `status-${application.status}`;
+            const statusText = {
+                "pending": "Ko'rib chiqilmoqda",
+                "approved": "Qabul qilingan",
+                "rejected": "Rad etilgan"
+            }[application.status];
+            
+            return `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#${application.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${application.fullName}</div>
+                        <div class="text-sm text-gray-500">${application.phone}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${application.roomType}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${application.checkIn} - ${application.checkOut}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">$${application.totalPrice}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium ${statusClass}">
+                            ${statusText}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button class="view-application-btn text-accent hover:text-accent-light mr-3" data-id="${application.id}">
+                            <i class="fas fa-eye mr-1"></i>Ko'rish
+                        </button>
+                        <button class="approve-application-btn text-green-600 hover:text-green-800 mr-3 ${application.status === 'approved' ? 'hidden' : ''}" data-id="${application.id}">
+                            <i class="fas fa-check mr-1"></i>Qabul
+                        </button>
+                        <button class="reject-application-btn text-red-600 hover:text-red-800 ${application.status === 'rejected' ? 'hidden' : ''}" data-id="${application.id}">
+                            <i class="fas fa-times mr-1"></i>Rad
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function renderApplicationModal(application) {
+            const statusText = {
+                "pending": "Ko'rib chiqilmoqda",
+                "approved": "Qabul qilingan",
+                "rejected": "Rad etilgan"
+            }[application.status];
+            
+            return `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm text-gray-600">Mijoz Ismi:</p>
+                            <p class="font-medium">${application.fullName}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Telefon:</p>
+                            <p class="font-medium">${application.phone}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Email:</p>
+                            <p class="font-medium">${application.email}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Holat:</p>
+                            <p class="font-medium">${statusText}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t pt-4">
+                        <h4 class="font-bold mb-2">Bron Ma'lumotlari:</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Xona turi:</p>
+                                <p class="font-medium">${application.roomType}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Mehmonlar soni:</p>
+                                <p class="font-medium">${application.guests} kishi</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Kelish sanasi:</p>
+                                <p class="font-medium">${application.checkIn}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Ketish sanasi:</p>
+                                <p class="font-medium">${application.checkOut}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t pt-4">
+                        <h4 class="font-bold mb-2">Narx:</h4>
+                        <p class="text-2xl font-bold text-accent">$${application.totalPrice}</p>
+                    </div>
+                    
+                    ${application.comments ? `
+                    <div class="border-t pt-4">
+                        <h4 class="font-bold mb-2">Qo'shimcha Izohlar:</h4>
+                        <p class="text-gray-700">${application.comments}</p>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="border-t pt-4">
+                        <p class="text-sm text-gray-600">Ariza vaqti:</p>
+                        <p class="font-medium">${new Date(application.submittedAt).toLocaleString()}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateStatistics() {
+            const pendingCount = applications.filter(app => app.status === "pending").length;
+            const approvedCount = applications.filter(app => app.status === "approved").length;
+            const rejectedCount = applications.filter(app => app.status === "rejected").length;
+            
+            document.getElementById("pending-count").textContent = pendingCount;
+            document.getElementById("approved-count").textContent = approvedCount;
+            document.getElementById("rejected-count").textContent = rejectedCount;
+            document.getElementById("total-applications").textContent = applications.length;
+        }
+
+        function showToast(message, type = "success") {
+            const toast = document.getElementById("toast");
+            const toastMessage = document.getElementById("toast-message");
+            
+            toastMessage.textContent = message;
+            toast.className = `fixed bottom-4 right-4 text-white px-6 py-3 rounded-lg shadow-lg flex items-center z-50 animate-fade-in`;
+            
+            if (type === "success") {
+                toast.classList.add("bg-green-600");
+            } else if (type === "error") {
+                toast.classList.add("bg-red-600");
+            } else if (type === "warning") {
+                toast.classList.add("bg-yellow-600");
+            }
+            
+            toast.classList.remove("hidden");
+            
+            setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        function filterRooms() {
+            const guestFilter = document.getElementById("guest-filter").value;
+            const priceFilter = document.getElementById("price-filter").value;
+            const amenityFilter = document.getElementById("amenity-filter").value;
+            
+            filteredRooms = hotelRooms.filter(room => {
+                // Guest filter
+                if (guestFilter !== "all" && room.guests !== parseInt(guestFilter)) {
+                    if (guestFilter === "4" && room.guests < 4) return false;
+                    if (guestFilter !== "4" && room.guests !== parseInt(guestFilter)) return false;
+                }
+                
+                // Price filter
+                if (priceFilter !== "all") {
+                    if (priceFilter === "budget" && (room.price < 50 || room.price > 100)) return false;
+                    if (priceFilter === "medium" && (room.price < 100 || room.price > 200)) return false;
+                    if (priceFilter === "luxury" && room.price < 200) return false;
+                }
+                
+                // Amenity filter
+                if (amenityFilter !== "all" && !room.amenities.includes(amenityFilter)) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            renderFilteredRooms();
+        }
+
+        function renderFilteredRooms() {
+            const roomsGrid = document.getElementById("rooms-grid");
+            roomsGrid.innerHTML = filteredRooms.map(room => renderRoomCard(room)).join("");
+            
+            // Update room type dropdown
+            const roomTypeSelect = document.getElementById("room-type");
+            roomTypeSelect.innerHTML = '<option value="">Xona turini tanlang</option>' + 
+                filteredRooms.map(room => `<option value="${room.id}">${room.name} - $${room.price}/kecha</option>`).join("");
+        }
+
+        function calculateTotalPrice() {
+            const guests = parseInt(document.getElementById("guests").value) || 0;
+            const roomType = document.getElementById("room-type").value;
+            const checkIn = document.getElementById("check-in").value;
+            const checkOut = document.getElementById("check-out").value;
+            
+            if (!roomType || !checkIn || !checkOut) {
+                document.getElementById("total-price").textContent = "$0";
+                return;
+            }
+            
+            const room = hotelRooms.find(r => r.id === parseInt(roomType));
+            if (!room) return;
+            
+            // Calculate nights
+            const start = new Date(checkIn);
+            const end = new Date(checkOut);
+            const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            
+            if (nights > 0) {
+                const total = room.price * nights;
+                document.getElementById("total-price").textContent = `$${total}`;
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener("DOMContentLoaded", function() {
+            // Render navigation
+            document.getElementById("nav-list").innerHTML = renderNavItems(navigationItems);
+            document.getElementById("mobile-nav-list").innerHTML = renderNavItems(navigationItems);
+            
+            // Render rooms
+            renderFilteredRooms();
+            
+            // Render footer content
+            document.getElementById("footer-links").innerHTML = renderFooterLinks(footerLinks);
+            document.getElementById("services-list").innerHTML = renderServices(servicesList);
+            document.getElementById("contact-list").innerHTML = renderContactInfo(contactInfo);
+            
+            // Set min date for check-in
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById("check-in").min = today;
+            document.getElementById("check-out").min = today;
+            
+            // Update check-out min date when check-in changes
+            document.getElementById("check-in").addEventListener("change", function() {
+                document.getElementById("check-out").min = this.value;
+                calculateTotalPrice();
+            });
+            
+            document.getElementById("check-out").addEventListener("change", calculateTotalPrice);
+            document.getElementById("guests").addEventListener("change", calculateTotalPrice);
+            document.getElementById("room-type").addEventListener("change", calculateTotalPrice);
+            
+            // Mobile menu toggle
+            document.getElementById("mobile-menu-btn").addEventListener("click", function() {
+                const mobileMenu = document.getElementById("mobile-menu");
+                mobileMenu.classList.toggle("hidden");
+                this.innerHTML = mobileMenu.classList.contains("hidden") ? 
+                    '<i class="fas fa-bars"></i>' : '<i class="fas fa-times"></i>';
+            });
+            
+            // Admin panel toggle
+            document.getElementById("admin-toggle").addEventListener("click", function() {
+                const hotelSection = document.getElementById("hotel-section");
+                const bookingSection = document.getElementById("booking-section");
+                const adminSection = document.getElementById("admin-section");
+                
+                if (adminSection.classList.contains("hidden")) {
+                    hotelSection.classList.add("hidden");
+                    bookingSection.classList.add("hidden");
+                    adminSection.classList.remove("hidden");
+                    this.textContent = "Foydalanuvchi Panel";
+                    renderApplicationsTable();
+                    updateStatistics();
+                } else {
+                    hotelSection.classList.remove("hidden");
+                    bookingSection.classList.remove("hidden");
+                    adminSection.classList.add("hidden");
+                    this.textContent = "Admin Panel";
+                }
+            });
+            
+            // Filter rooms
+            document.getElementById("apply-filter").addEventListener("click", filterRooms);
+            
+            // Booking form submission
+            document.getElementById("booking-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                const roomTypeSelect = document.getElementById("room-type");
+                const roomId = parseInt(roomTypeSelect.value);
+                const room = hotelRooms.find(r => r.id === roomId);
+                
+                if (!room) {
+                    showToast("Iltimos, xona turini tanlang!", "error");
+                    return;
+                }
+                
+                // Calculate nights
+                const checkIn = document.getElementById("check-in").value;
+                const checkOut = document.getElementById("check-out").value;
+                const start = new Date(checkIn);
+                const end = new Date(checkOut);
+                const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+                
+                if (nights <= 0) {
+                    showToast("Iltimos, to'g'ri sanalarni tanlang!", "error");
+                    return;
+                }
+                
+                // Create new application
+                const newApplication = {
+                    id: applications.length > 0 ? Math.max(...applications.map(a => a.id)) + 1 : 1004,
+                    fullName: document.getElementById("full-name").value,
+                    phone: document.getElementById("phone").value,
+                    email: document.getElementById("email").value,
+                    checkIn: checkIn,
+                    checkOut: checkOut,
+                    guests: parseInt(document.getElementById("guests").value),
+                    roomType: room.name,
+                    totalPrice: room.price * nights,
+                    status: "pending",
+                    comments: document.getElementById("comments").value,
+                    submittedAt: new Date().toISOString()
+                };
+                
+                applications.push(newApplication);
+                
+                // Reset form
+                this.reset();
+                document.getElementById("total-price").textContent = "$0";
+                
+                showToast("Arizangiz muvaffaqiyatli yuborildi! Tez orada siz bilan bog'lanamiz.");
+                
+                // If in admin panel, refresh
+                if (!document.getElementById("admin-section").classList.contains("hidden")) {
+                    renderApplicationsTable();
+                    updateStatistics();
+                }
+            });
+            
+            // Book room button click
+            document.addEventListener("click", function(e) {
+                if (e.target.closest(".book-room-btn")) {
+                    const roomId = e.target.closest(".book-room-btn").dataset.roomId;
+                    const room = hotelRooms.find(r => r.id === parseInt(roomId));
+                    
+                    if (room) {
+                        document.getElementById("room-type").value = room.id;
+                        document.getElementById("guests").value = room.guests;
+                        calculateTotalPrice();
+                        
+                        // Scroll to booking form
+                        document.getElementById("booking-section").scrollIntoView({ 
+                            behavior: "smooth", 
+                            block: "start" 
+                        });
+                        
+                        showToast(`${room.name} bron qilish uchun tanlandi!`);
+                    }
+                }
+            });
+            
+            // Navigation smooth scroll
+            document.addEventListener("click", function(e) {
+                const link = e.target.closest("a[href^='#']");
+                if (!link) return;
+                
+                e.preventDefault();
+                const targetId = link.getAttribute("href");
+                
+                if (targetId === "#") return;
+                
+                const target = document.querySelector(targetId);
+                if (target) {
+                    target.scrollIntoView({ 
+                        behavior: "smooth", 
+                        block: "start" 
+                    });
+                    
+                    // Close mobile menu if open
+                    const mobileMenu = document.getElementById("mobile-menu");
+                    if (!mobileMenu.classList.contains("hidden")) {
+                        mobileMenu.classList.add("hidden");
+                        document.getElementById("mobile-menu-btn").innerHTML = '<i class="fas fa-bars"></i>';
+                    }
+                }
+            });
+        });
+
+        // Admin Panel Functions
+        function renderApplicationsTable() {
+            const filteredApplications = currentFilter === "all" 
+                ? applications 
+                : applications.filter(app => app.status === currentFilter);
+            
+            const tableBody = document.getElementById("applications-table");
+            tableBody.innerHTML = filteredApplications.map(app => renderApplicationRow(app)).join("");
+            
+            updateStatistics();
+        }
+
+        // Initialize admin panel event listeners
+        document.addEventListener("click", function(e) {
+            // Status filter buttons
+            if (e.target.closest(".status-filter")) {
+                const buttons = document.querySelectorAll(".status-filter");
+                buttons.forEach(btn => btn.classList.remove("filter-active", "bg-accent", "text-white"));
+                
+                const button = e.target.closest(".status-filter");
+                button.classList.add("filter-active");
+                currentFilter = button.dataset.status;
+                renderApplicationsTable();
+            }
+            
+            // View application button
+            if (e.target.closest(".view-application-btn")) {
+                const appId = parseInt(e.target.closest(".view-application-btn").dataset.id);
+                const application = applications.find(app => app.id === appId);
+                
+                if (application) {
+                    document.getElementById("modal-content").innerHTML = renderApplicationModal(application);
+                    document.getElementById("application-modal").classList.remove("hidden");
+                }
+            }
+            
+            // Approve application button
+            if (e.target.closest(".approve-application-btn")) {
+                const appId = parseInt(e.target.closest(".approve-application-btn").dataset.id);
+                const application = applications.find(app => app.id === appId);
+                
+                if (application) {
+                    application.status = "approved";
+                    renderApplicationsTable();
+                    showToast(`#${appId} raqamli ariza qabul qilindi!`);
+                }
+            }
+            
+            // Reject application button
+            if (e.target.closest(".reject-application-btn")) {
+                const appId = parseInt(e.target.closest(".reject-application-btn").dataset.id);
+                const application = applications.find(app => app.id === appId);
+                
+                if (application) {
+                    application.status = "rejected";
+                    renderApplicationsTable();
+                    showToast(`#${appId} raqamli ariza rad etildi!`, "warning");
+                }
+            }
+            
+            // Refresh applications button
+            if (e.target.closest("#refresh-applications")) {
+                renderApplicationsTable();
+                showToast("Arizalar ro'yxati yangilandi!");
+            }
+            
+            // Close modal button
+            if (e.target.closest("#close-modal")) {
+                document.getElementById("application-modal").classList.add("hidden");
+            }
+            
+            // Close modal when clicking outside
+            if (e.target.id === "application-modal") {
+                document.getElementById("application-modal").classList.add("hidden");
+            }
+        });
+    </script>
+</body>
+</html>
